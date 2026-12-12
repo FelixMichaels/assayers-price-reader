@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ChapterNav } from "@/components/chapter-nav";
+import { EndMark, OrnamentRule } from "@/components/ornaments";
 import { getChapters } from "@/lib/chapters";
 import { requireReader } from "@/lib/guard";
 
@@ -24,24 +25,33 @@ export default async function FeedbackPage() {
         kicker: "Previous chapter",
         title: last.title,
         label: `Previous chapter: ${last.title}`,
+        number: last.number,
       }
     : null;
 
   return (
-    <article>
+    <article className="feedback page-column">
+      <header className="chapter-head">
+        <p className="eyebrow">After chapter {chapters.length || 10}</p>
+        <h1 className="chapter-heading">
+          <span className="chapter-title">A note for the author</span>
+        </h1>
+        <OrnamentRule className="chapter-rule" />
+      </header>
+      <div className="letter">
+        <p className="lede">
+          This is as far as the draft goes. If you have a minute, text your answers to M. L. There is no
+          form on this site.
+        </p>
+        <ol className="questions">
+          {QUESTIONS.map((question) => (
+            <li key={question}>{question}</li>
+          ))}
+        </ol>
+        <p className="signoff">Thank you for reading.</p>
+      </div>
+      <EndMark className="end-mark" />
       <ChapterNav prev={prev} next={null} />
-      <p className="eyebrow">After chapter {chapters.length || 10}</p>
-      <h1 className="chapter-title">A note for the author</h1>
-      <p className="lede">
-        This is as far as the draft goes. If you have a minute, text your answers to M. L. There is
-        no form on this site.
-      </p>
-      <ol className="questions">
-        {QUESTIONS.map((question) => (
-          <li key={question}>{question}</li>
-        ))}
-      </ol>
-      <ChapterNav prev={prev} next={null} edge="bottom" />
     </article>
   );
 }

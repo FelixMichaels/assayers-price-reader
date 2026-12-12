@@ -13,6 +13,7 @@ export type ChapterLink = {
   kicker: string;
   title: string;
   label: string;
+  number?: number;
 };
 
 const DIRECTORY = path.join(process.cwd(), "content", "chapters");
@@ -65,6 +66,7 @@ export function chapterNeighbors(slug: string): {
           kicker: "Previous chapter",
           title: previous.title,
           label: `Previous chapter: ${previous.title}`,
+          number: previous.number,
         }
       : null,
     next: following
@@ -73,6 +75,7 @@ export function chapterNeighbors(slug: string): {
           kicker: "Next chapter",
           title: following.title,
           label: `Next chapter: ${following.title}`,
+          number: following.number,
         }
       : {
           href: "/feedback",

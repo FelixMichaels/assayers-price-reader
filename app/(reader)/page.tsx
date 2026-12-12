@@ -1,41 +1,38 @@
-import Link from "next/link";
-import { ContinueReading } from "@/components/continue-reading";
+import { ContentsList } from "@/components/contents-list";
+import { Cover } from "@/components/cover";
+import { OrnamentRule } from "@/components/ornaments";
+import { ReadingActions } from "@/components/reading-actions";
 import { getChapters } from "@/lib/chapters";
 import { requireReader } from "@/lib/guard";
 
 export default async function HomePage() {
   await requireReader();
   const chapters = getChapters();
-  const first = chapters[0];
   const list = chapters.map(({ slug, title, number }) => ({ slug, title, number }));
 
   return (
-    <>
-      <h1 className="home-title">The Assayer&apos;s Price</h1>
-      <p className="byline">by M. L.</p>
-      <hr className="rule" />
-      <p className="lede">A private early draft, shared with friends for feedback.</p>
-      {first ? (
-        <div className="actions">
-          <Link className="button" href={`/chapter/${first.slug}`}>
-            Start reading
-          </Link>
-          <ContinueReading chapters={list} />
-        </div>
-      ) : (
-        <p className="quiet">No chapters are in this draft yet.</p>
-      )}
-      <h2 className="section-label">Contents</h2>
-      <ol className="toc">
-        {chapters.map((chapter) => (
-          <li key={chapter.slug}>
-            <Link href={`/chapter/${chapter.slug}`}>
-              <span className="toc-num">{chapter.number}</span>
-              <span className="toc-title">{chapter.title}</span>
-            </Link>
-          </li>
-        ))}
-      </ol>
-    </>
+    <div className="home">
+      <Cover />
+      <section className="title-page" aria-label="About this draft">
+        <p className="eyebrow">A private early draft</p>
+        <p className="hook">Every spell in Lantrow costs a memory. Maren Thale reads what it leaves behind.</p>
+        {list.length > 0 ? (
+          <ReadingActions chapters={list} />
+        ) : (
+          <p className="quiet">No chapters are in this draft yet.</p>
+        )}
+        <p className="draft-note">Shared with friends for feedback.</p>
+
+        {list.length > 0 ? (
+          <nav className="contents" aria-labelledby="contents-heading">
+            <h2 className="contents-heading" id="contents-heading">
+              Contents
+            </h2>
+            <OrnamentRule className="contents-rule" />
+            <ContentsList chapters={list} />
+          </nav>
+        ) : null}
+      </section>
+    </div>
   );
 }
