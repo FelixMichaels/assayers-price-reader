@@ -41,6 +41,16 @@ function parseBlocks(source: string): Block[] {
   return blocks;
 }
 
+// Display only: the Markdown files keep their straight quotes.
+function smartQuotes(text: string): string {
+  return text
+    .replace(/(^|[\s(\[{\u2013\u2014])"/g, "$1\u201C")
+    .replace(/"/g, "\u201D")
+    .replace(/(^|\s)'(?=(?:em|tis|twas|til|cause|bout|round)\b|\d)/gi, "$1\u2019")
+    .replace(/(^|[\s(\[{\u201C\u2013\u2014])'/g, "$1\u2018")
+    .replace(/'/g, "\u2019");
+}
+
 function renderInline(text: string): ReactNode[] {
   const nodes: ReactNode[] = [];
   const pattern = /\*\*([^*]+)\*\*|\*([^*]+)\*/g;
@@ -60,23 +70,54 @@ function renderInline(text: string): ReactNode[] {
   return nodes;
 }
 
+// The first word is read once, whole, by screen readers; the styled copy is hidden from them.
+function OpeningParagraph({ text }: { text: string }) {
+  const opening = /^([\u201C\u2018]?)([A-Za-z])([^\s*]*)/.exec(text);
+  if (!opening) return <p className="opening">{renderInline(text)}</p>;
+
+  const [word, quote, letter, rest] = opening;
+  const length = text.length >= 160 ? "opening-long" : text.length >= 90 ? "opening-medium" : "opening-short";
+  return (
+    <p className={`opening ${length}`}>
+      <span className="visually-hidden">{word}</span>
+      <span aria-hidden="true">
+        <span className="drop-cap">
+          {quote ? <span className="drop-quote">{quote}</span> : null}
+          {letter}
+        </span>
+        {rest}
+      </span>
+      {renderInline(text.slice(word.length))}
+    </p>
+  );
+}
+
 export function Markdown({ source }: { source: string }) {
   const blocks = parseBlocks(source);
+  let openingDone = false;
+
   return (
     <>
       {blocks.map((block, index) => {
         if (block.type === "scene") {
-          return (
-            <p className="scene" aria-hidden="true" key={index}>
-              · · ·
-            </p>
-          );
+          return <hr className="scene-break" key={index} />;
         }
         if (block.type === "h") {
           const Tag = block.level >= 3 ? "h3" : "h2";
-          return <Tag key={index}>{renderInline(block.text)}</Tag>;
+          return <Tag key={index}>{renderInline(smartQuotes(block.text))}</Tag>;
         }
-        return <p key={index}>{renderInline(block.text)}</p>;
+        const text = smartQuotes(block.text);
+        if (!openingDone) {
+          openingDone = true;
+          return <OpeningParagraph text={text} key={index} />;
+        }
+        const previous = blocks[index - 1];
+        const className = previous && previous.type !== "p" ? "after-break" : undefined;
+        return (
+          <p className={className} key={index}>
+            {renderInline(text)}
+          </p>
+        );
       })}
     </>
   );

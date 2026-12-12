@@ -58,7 +58,9 @@ Open http://localhost:3000.
 
 The contents list, previous and next links, and the note after the last chapter all come from these files. The note after the last chapter asks friends to text their answers to M. L. It does not store anything.
 
-The home page remembers the last chapter in the browser (`localStorage`) and offers **Continue reading**. Dark mode follows the phone or computer, and the header can switch it by hand.
+The home page remembers the last chapter, and how far into it the reader got, in the browser (`localStorage`). **Continue reading** returns to that place. The **Aa** control in the header sets the text size and a light, sepia or dark page, and the browser remembers the choice. Until someone picks, the page follows the phone or computer's light or dark setting.
+
+The cover art on the home page is inline SVG and CSS in `components/cover.tsx`. Its fog and falling silt stop moving when the device asks for reduced motion.
 
 ## Privacy
 

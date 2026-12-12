@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { AssayStamp } from "@/components/assay-stamp";
 import { AUTH_COOKIE, passcodeFromEnv, passcodeToken, safeNextPath, tokensMatch } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
@@ -26,23 +27,26 @@ export default async function GatePage({ searchParams }: GateProps) {
   }
 
   return (
-    <>
-      <p className="eyebrow">Private draft</p>
-      <h1 className="chapter-title">The Assayer&apos;s Price</h1>
-      <p className="byline">by M. L.</p>
-      {passcode ? (
-        <GateForm next={next} invalid={params.error === "passcode"} />
-      ) : (
-        <ClosedNotice />
-      )}
-    </>
+    <main id="main" className="gate">
+      <div className="ledger">
+        <AssayStamp className="gate-stamp" />
+        <p className="eyebrow">Private draft</p>
+        <h1 className="gate-title">The Assayer&rsquo;s Price</h1>
+        <p className="byline">by M. L.</p>
+        {passcode ? (
+          <GateForm next={next} invalid={params.error === "passcode"} />
+        ) : (
+          <ClosedNotice />
+        )}
+      </div>
+    </main>
   );
 }
 
 function GateForm({ next, invalid }: { next: string; invalid: boolean }) {
   return (
     <>
-      <p className="lede">Enter the passcode you were given.</p>
+      <p className="gate-prompt">Enter the passcode you were given.</p>
       {invalid ? (
         <p className="notice" role="alert">
           That passcode is not right. Try again.

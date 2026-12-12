@@ -1,39 +1,30 @@
 import Link from "next/link";
 import type { ChapterLink } from "@/lib/chapters";
+import { numberInWords } from "@/lib/numbers";
 
-export function ChapterNav({
-  prev,
-  next,
-  edge = "top",
-}: {
-  prev: ChapterLink | null;
-  next: ChapterLink | null;
-  edge?: "top" | "bottom";
-}) {
+function Kicker({ link, direction }: { link: ChapterLink; direction: string }) {
+  const text = link.number == null ? link.kicker : `${direction} · Chapter ${numberInWords(link.number)}`;
+  return <span className="nav-kicker">{text}</span>;
+}
+
+export function ChapterNav({ prev, next }: { prev: ChapterLink | null; next: ChapterLink | null }) {
   return (
-    <nav
-      className={edge === "bottom" ? "chapter-nav chapter-nav-bottom" : "chapter-nav"}
-      aria-label={edge === "bottom" ? "Chapter navigation, end of page" : "Chapter navigation"}
-    >
-      <div className="nav-prev">
-        {prev ? (
-          <Link href={prev.href} aria-label={prev.label} rel="prev">
-            <span className="nav-kicker">{prev.kicker}</span>
-            <span className="nav-title">{prev.title}</span>
-          </Link>
-        ) : null}
-      </div>
-      <div className="nav-next">
-        {next ? (
-          <Link href={next.href} aria-label={next.label} rel="next">
-            <span className="nav-kicker">{next.kicker}</span>
-            <span className="nav-title">{next.title}</span>
-          </Link>
-        ) : null}
-      </div>
-      <div className="nav-contents">
-        <Link href="/">Back to contents</Link>
-      </div>
+    <nav className="chapter-nav" aria-label="Chapter navigation">
+      {next ? (
+        <Link className="nav-card nav-next" href={next.href} aria-label={next.label} rel="next">
+          <Kicker link={next} direction="Next" />
+          <span className="nav-title">{next.title}</span>
+        </Link>
+      ) : null}
+      {prev ? (
+        <Link className="nav-card nav-prev" href={prev.href} aria-label={prev.label} rel="prev">
+          <Kicker link={prev} direction="Previous" />
+          <span className="nav-title">{prev.title}</span>
+        </Link>
+      ) : null}
+      <Link className="nav-contents" href="/">
+        Back to contents
+      </Link>
     </nav>
   );
 }

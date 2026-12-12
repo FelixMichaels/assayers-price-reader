@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ChapterNav } from "@/components/chapter-nav";
 import { Markdown } from "@/components/markdown";
-import { RememberChapter } from "@/components/remember-chapter";
+import { EndMark, OrnamentRule, VialMark } from "@/components/ornaments";
+import { ReadingProgress } from "@/components/reading-progress";
 import { chapterNeighbors, getChapter, getChapters } from "@/lib/chapters";
 import { requireReader } from "@/lib/guard";
+import { numberInWords } from "@/lib/numbers";
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -27,21 +29,27 @@ export default async function ChapterPage({ params }: PageProps) {
   const chapter = getChapter(slug);
   if (!chapter) notFound();
 
-  const total = getChapters().length;
   const { prev, next } = chapterNeighbors(slug);
 
   return (
-    <article>
-      <ChapterNav prev={prev} next={next} />
-      <p className="eyebrow">
-        Chapter {chapter.number} of {total}
-      </p>
-      <h1 className="chapter-title">{chapter.title}</h1>
-      <div className="prose">
-        <Markdown source={chapter.body} />
-      </div>
-      <ChapterNav prev={prev} next={next} edge="bottom" />
-      <RememberChapter slug={chapter.slug} />
-    </article>
+    <>
+      <ReadingProgress slug={chapter.slug} targetId="chapter-text" />
+      <article className="chapter page-column">
+        <header className="chapter-head">
+          <VialMark className="chapter-vial" />
+          <h1 className="chapter-heading">
+            <span className="chapter-number">Chapter {numberInWords(chapter.number)}</span>
+            <span className="visually-hidden">: </span>
+            <span className="chapter-title">{chapter.title}</span>
+          </h1>
+          <OrnamentRule className="chapter-rule" />
+        </header>
+        <div className="prose" id="chapter-text">
+          <Markdown source={chapter.body} />
+        </div>
+        <EndMark className="end-mark" />
+        <ChapterNav prev={prev} next={next} />
+      </article>
+    </>
   );
 }
